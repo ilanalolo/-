@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBite - المقصف الذكي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /*  التصميم العام  */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding-bottom: 80px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /*  الهيدر  */
+        .header-top {
+            background: linear-gradient(90deg, #2c3e50, #34495e);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .school-info, .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95em;
+        }
+
+        .school-info i, .user-info i {
+            color: #4CAF50;
+            font-size: 1.2em;
+        }
+
+        .balance {
+            background: rgba(76, 175, 80, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #4CAF50;
+        }
+
+        .header-main {
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-main::before {
+            content: '🍔🥗🥤';
+            position: absolute;
+            font-size: 3em;
+            opacity: 0.1;
+            top: 10px;
+            right: 20px;
+        }
+
+        .header-main h1 {
+            font-size: 2.8em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .tagline {
+            opacity: 0.9;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: none;
+            border-radius: 35px;
+            font-size: 16px;
+            direction: rtl;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .search-box::after {
+            content: '🔍';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+        }
+
+        /*  شريط التنقل  */
+        nav {
+            display: flex;
+            background: white;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 15px 15px;
+            margin: 0 10px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 18px 10px;
+            border: none;
+            background: none;
+            font-size: 15px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background: #4CAF50;
+            transform: translateX(-100%);
+            transition: transform 0.3s;
+        }
+
+        .nav-btn.active::before {
+            transform: translateX(0);
+        }
+
+        .nav-btn.active {
+            color: #4CAF50;
+            font-weight: bold;
+            background: linear-gradient(to bottom, rgba(76, 175, 80, 0.05), transparent);
+        }
+
+        .nav-btn i {
+            margin-left: 8px;
+            font-size: 1.3em;
+        }
+
+        /*  الصفحات  */
+        .page {
+            display: none;
+            padding: 25px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /*  بطاقات الوجبات  */
+        .meals-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .meal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .meal-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #4CAF50;
+        }
+
+        .meal-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .meal-header h3 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            flex: 1;
+        }
+
+        .calories {
+            background: linear-gradient(90deg, #e8f5e9, #c8e6c9);
+            color: #2E7D32;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-right: 10px;
+        }
+
+        .meal-icons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .favorite-icon {
+            color: #ffd700;
+            cursor: pointer;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            text-shadow: 0 2px 5px rgba(255,215,0,0.3);
+        }
+
+        .favorite-icon:hover {
+            transform: scale(1.2);
+        }
+
+        .far.fa-star {
+            color: #ddd;
+        }
+
+        .health-tag {
+            background: linear-gradient(90deg, #4CAF50, #66BB6A);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .meal-details p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 1.05em;
+        }
+
+        .stock-warning {
+            background: #ffebee;
+            color: #e53935;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .stock-info {
+            background: #e8f5e9;
+            color: #43a047;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .meal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #eee;
+        }
+
+        .price {
+            font-size: 1.8em;
+            color: #2c3e50;
+            font-weight: bold;
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .order-btn {
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .order-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .order-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /*  أزرار الفلترة  */
+        .filter-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            border: 2px solid #4CAF50;
+            background: white;
+            color: #4CAF50;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 100%;
+            background: #4CAF50;
+            transition: width 0.3s;
+            z-index: 1;
+        }
+
+        .filter-btn:hover::before {
+            width: 100%;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            color: white;
+        }
+
+        .filter-btn span {
+            position: relative;
+            z-index: 2;
+        }
+
+        .filter-btn.active::before {
+            width: 100%;
+        }
+
+        /*  صفحة الصحة  */
+        .health-card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.15);
+            margin-top: 20px;
+            border: 3px solid #4CAF50;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .health-card::before {
+            content: '❤️';
+            position: absolute;
+            font-size: 10em;
+            opacity: 0.05;
+            bottom: -30px;
+            left: -30px;
+            transform: rotate(-15deg);
+        }
+
+        .health-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .health-header img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid #4CAF50;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .health-info h3 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .health-info p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .bmi {
+            background: linear-gradient(90deg, #e8f5e9, #c8e6c9);
+            color: #2E7D32;
+            padding: 8px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+            border: 2px solid #4CAF50;
+        }
+
+        .health-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            transition: transform 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            border-color: #4CAF50;
+        }
+
+        .stat-box i {
+            font-size: 2.5em;
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .recommendations {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 30px;
+            border-right: 5px solid #4CAF50;
+        }
+
+        .recommendations h3 {
+            color: #2E7D32;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations li {
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s;
+        }
+
+        .recommendations li:hover {
+            transform: translateX(10px);
+        }
+
+        .recommendations li::before {
+            content: '✅';
+            font-size: 1.2em;
+        }
+
+        /*  صفحة التحديات  */
+        .challenge-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border-left: 8px solid #4CAF50;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card.active {
+            border-left-color: #FFD700;
+            background: linear-gradient(135deg, #fffde7, #fff9c4);
+        }
+
+        .challenge-card.active::after {
+            content: '🔥';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 2em;
+            opacity: 0.2;
+        }
+
+        .challenge-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .challenge-header h3 {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin: 0;
+        }
+
+        .points {
+            background: linear-gradient(90deg, #4CAF50, #66BB6A);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .challenge-card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            height: 15px;
+            background: #eee;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 10px;
+            width: 0;
+            transition: width 1s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,0.4),
+                transparent
+            );
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .leaderboard {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border: 3px solid #4CAF50;
+        }
+
+        .leaderboard h3 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.6em;
+        }
+
+        .leaderboard h3 i {
+            color: #FFD700;
+            font-size: 1.4em;
+        }
+
+        .leaderboard ol {
+            list-style: none;
+            counter-reset: leader-counter;
+            padding: 0;
+        }
+
+        .leaderboard li {
+            counter-increment: leader-counter;
+            padding: 18px 25px;
+            margin: 12px 0;
+            background: #f8f9fa;
+            border-radius: 15px;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .leaderboard li::before {
+            content: counter(leader-counter);
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .leaderboard li:nth-child(1) {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border: 2px solid #FFD700;
+        }
+
+        .leaderboard li:nth-child(2) {
+            background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+        }
+
+        .leaderboard li:nth-child(3) {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+        }
+
+        .leaderboard li:nth-child(4) {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 2px solid #4CAF50;
+        }
+
+        .leaderboard li:hover {
+            transform: translateX(15px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /*  المودال  */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 500px;
+            animation: modalSlide 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 5px solid #4CAF50;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(-100px) scale(0.8); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .modal-content::before {
+            content: '🎉';
+            position: absolute;
+            font-size: 8em;
+            opacity: 0.1;
+            top: -30px;
+            right: -30px;
+            transform: rotate(15deg);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: #ffebee;
+            color: #e53935;
+            transform: rotate(90deg);
+        }
+
+        .modal-content h2 {
+            color: #2E7D32;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .order-summary {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 25px 0;
+            border: 2px dashed #4CAF50;
+        }
+
+        .order-summary p {
+            margin: 15px 0;
+            font-size: 1.2em;
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .order-summary strong {
+            color: #2c3e50;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+            margin-top: 20px;
+        }
+
+        .confirm-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.5);
+            letter-spacing: 1px;
+        }
+
+        /*  الفوتر  */
+        footer {
+            background: linear-gradient(90deg, #2c3e50, #34495e);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            border-top: 5px solid #4CAF50;
+            z-index: 100;
+        }
+
+        .footer-content p {
+            margin: 8px 0;
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .footer-icons {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .footer-icons i {
+            font-size: 1.5em;
+            opacity: 0.8;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .footer-icons i:hover {
+            opacity: 1;
+            transform: translateY(-5px);
+            color: #4CAF50;
+        }
+
+        /*  التكيف مع الجوال  */
+        @media (max-width: 768px) {
+            .header-main h1 {
+                font-size: 2.2em;
+            }
+            
+            .meals-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .health-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-btn span {
+                display: none;
+            }
+            
+            .nav-btn {
+                padding: 15px 5px;
+            }
+            
+            .nav-btn i {
+                margin: 0;
+                font-size: 1.4em;
+            }
+            
+            .modal-content {
+                padding: 25px;
+                margin: 20px;
+            }
+            
+            .challenge-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-main h1 {
+                font-size: 1.8em;
+            }
+            
+            .page {
+                padding: 15px;
+            }
+            
+            .meal-card {
+                padding: 20px;
+            }
+            
+            .health-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /*  تأثيرات إضافية  */
+        .floating-notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideInRight 0.5s, fadeOut 0.5s 2.5s forwards;
+            display: none;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; display: none; }
+        }
+
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #2c3e50;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div class="loading" id="loadingScreen">
+        <div class="spinner"></div>
+        <p>جاري تحميل QuickBite...</p>
+    </div>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="header-top">
+            <div class="school-info">
+                <i class="fas fa-school"></i>
+                <span>مدارس الرواد الاهليه منصوره </span>
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-graduate"></i>
+                <span>لانا حمد - الصف 2ث</span>
+                <div class="balance">رصيد: <strong>67.25 ﷼</strong></div>
+            </div>
+        </div>
+        
+        <div class="header-main">
+            <h1><i class="fas fa-bolt"></i> QuickBite</h1>
+            <p class="tagline">المقصف الذكي - اطلب قبل ما توصل، وصحّي قبل ما تدفع! 🍎</p>
+            
+            <div class="search-box">
+                <input type="text" id="search" placeholder="ابحث عن وجبتك المفضلة...">
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط التنقل -->
+    <nav>
+        <button class="nav-btn active" data-page="menu">
+            <i class="fas fa-utensils"></i>
+            <span>القائمة</span>
+        </button>
+        <button class="nav-btn" data-page="pre-order">
+            <i class="fas fa-clock"></i>
+            <span>طلباتي</span>
+        </button>
+        <button class="nav-btn" data-page="health">
+            <i class="fas fa-heartbeat"></i>
+            <span>صحتي</span>
+        </button>
+        <button class="nav-btn" data-page="challenges">
+            <i class="fas fa-trophy"></i>
+            <span>التحديات</span>
+        </button>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main>
+        <!-- صفحة القائمة -->
+        <section id="menu-page" class="page active">
+            <h2><i class="fas fa-star"></i> الوجبات المميزة اليوم</h2>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">
+                    <span>الكل</span>
+                </button>
+                <button class="filter-btn" data-filter="healthy">
+                    <span>🥗 صحي</span>
+                </button>
+                <button class="filter-btn" data-filter="fast">
+                    <span>⚡ سريع</span>
+                </button>
+                <button class="filter-btn" data-filter="favorite">
+                    <span>⭐ المفضلة</span>
+                </button>
+            </div>
+
+            <div class="meals-container">
+                <!-- وجبة 1 -->
+                <div class="meal-card" data-category="healthy favorite" data-stock="3" data-price="16.50" data-calories="380">
+                    <div class="meal-header">
+                        <img src="https://i.ibb.co/hJtyL7sh/66e11ae9-f4c1-42c0-bc6f-e26cd76f8242.png" alt="Meal 3 Tiny" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; margin: 5px;">
+                        <h3>برجر الصحة الذهبي</h3>
+                        <span class="calories">380 سعرة</span>
+                        <div class="meal-icons">
+                            <i class="fas fa-star favorite-icon active" data-meal="برجر صحي"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-details">
+                        <p>برجر لحم بقري مع خبز أسمر، خس طازج، طماطم، وبصل مع صلصة خاصة</p>
+                        <div class="stock-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="stock-text">باقي فقط 3 قطع! اسرع قبل النفاد</span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-footer">
+                        <div class="price">16.50 ﷼</div>
+                        <button class="order-btn" data-meal="برجر الصحة الذهبي">
+                            <i class="fas fa-shopping-cart"></i> اطلب الآن
+                        </button>
+                    </div>
+                </div>
+
+                <!-- وجبة 2 -->
+                <div class="meal-card" data-category="fast" data-stock="15" data-price="13.00" data-calories="320">
+                    <div class="meal-header">
+                       <img src="https://i.ibb.co/bjrNtKPG/Chat-GPT-Image-Feb-14-2026-12-57-57-PM.png" alt="Meal 2 Tiny" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; margin: 5px;">
+
+                        <span class="calories">320 سعرة</span>
+                        <div class="meal-icons">
+                            <i class="far fa-star favorite-icon" data-meal="ساندويش دجاج"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-details">
+                        <p>دجاج مشوي طازج مع خبز فرنسي، خضار مشكلة، وصلصة ثوم خاصة</p>
+                        <div class="stock-info">
+                            <i class="fas fa-box"></i>
+                            <span class="stock-text">متوفر (15 قطعة)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-footer">
+                        <div class="price">13.00 ﷼</div>
+                        <button class="order-btn" data-meal="ساندويش الدجاج المشوي">
+                            <i class="fas fa-shopping-cart"></i> اطلب الآن
+                        </button>
+                    </div>
+                </div>
+
+                <!-- وجبة 3 -->
+                <div class="meal-card" data-category="healthy" data-stock="8" data-price="18.00" data-calories="210">
+                    <div class="meal-header">
+                        <img src="https://i.ibb.co/fYXJDy86/Feb-14-2026-12-59-06-PM.png" alt="Meal 3 Tiny" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; margin: 5px;">
+                        <h3>سلطة سيزر الخاصة</h3>
+                        <span class="calories">210 سعرة</span>
+                        <div class="meal-icons">
+                            <i class="far fa-star favorite-icon" data-meal="سلطة سيزر"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-details">
+                        <p>خس روماني، دجاج مشوي، كراوتون، جبنة بارميزان، وصلصة سيزر قليلة الدسم</p>
+                        <div class="stock-info">
+                            <i class="fas fa-box"></i>
+                            <span class="stock-text">متوفر (8 قطع)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-footer">
+                        <div class="price">18.00 ﷼</div>
+                        <button class="order-btn" data-meal="سلطة سيزر الخاصة">
+                            <i class="fas fa-shopping-cart"></i> اطلب الآن
+                        </button>
+                    </div>
+                </div>
+
+                <!-- وجبة 4 -->
+                <div class="meal-card" data-category="fast favorite" data-stock="2" data-price="8.50" data-calories="120">
+                    <div class="meal-header">
+                        <img src="https://i.ibb.co/wFnW2rmW/Chat-GPT-Image-Feb-14-2026-01-00-05-PM.png" alt="Meal 4 Tiny" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; margin: 5px;">
+                        <h3>عصير البرتقال الطازج</h3>
+                        <span class="calories">120 سعرة</span>
+                        <div class="meal-icons">
+                            <i class="fas fa-star favorite-icon active" data-meal="عصير برتقال"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-details">
+                        <p>عصير برتقال طازج مع قطع ليمون، معبأ أمامك مباشرة</p>
+                        <div class="stock-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="stock-text">باقي فقط 2 قطعة! الكمية محدودة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-footer">
+                        <div class="price">8.50 ﷼</div>
+                        <button class="order-btn" data-meal="عصير البرتقال الطازج">
+                            <i class="fas fa-shopping-cart"></i> اطلب الآن
+                        </button>
+                    </div>
+                </div>
+
+                <!-- وجبة 5 -->
+                <div class="meal-card" data-category="healthy" data-stock="12" data-price="14.00" data-calories="290">
+                    <div class="meal-header">
+                        <img src="https://i.ibb.co/MDsyHZcV/Chat-GPT-Image-Feb-14-2026-01-27-48-PM.png" alt="Meal 2 Tiny" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; margin: 5px;">
+                        <h3>ساندويش التونة الصحية</h3>
+                        <span class="calories">290 سعرة</span>
+                        <div class="meal-icons">
+                            <i class="far fa-star favorite-icon" data-meal="ساندويش تونة"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-details">
+                        <p>تونة طازجة مع زيت الزيتون، خيار، طماطم، وخبز قمح كامل</p>
+                        <div class="stock-info">
+                            <i class="fas fa-box"></i>
+                            <span class="stock-text">متوفر (12 قطعة)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-footer">
+                        <div class="price">14.00 ﷼</div>
+                        <button class="order-btn" data-meal="ساندويش التونة الصحية">
+                            <i class="fas fa-shopping-cart"></i> اطلب الآن
+                        </button>
+                    </div>
+                </div>
+
+                <!-- وجبة 6 -->
+                <div class="meal-card" data-category="fast" data-stock="20" data-price="6.00" data-calories="180">
+                    <div class="meal-header">
+                        <img src="https://i.ibb.co/Vc7wkTT2/Chat-GPT-Image-Feb-14-2026-01-27-12-PM.png" alt="Meal 1 Tiny" style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px; margin: 5px;">
+                        <h3>كيك الشوكولاتة بالبروتين</h3>
+                        <span class="calories">180 سعرة</span>
+                        <div class="meal-icons">
+                            <i class="fas fa-star favorite-icon active" data-meal="كيك بروتين"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-details">
+                        <p>كيك شوكولاتة غني بالبروتين، مناسب للطلاب الرياضيين</p>
+                        <div class="stock-info">
+                            <i class="fas fa-box"></i>
+                            <span class="stock-text">متوفر (20 قطعة)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal-footer">
+                        <div class="price">6.00 ﷼</div>
+                        <button class="order-btn" data-meal="كيك الشوكولاتة بالبروتين">
+                            <i class="fas fa-shopping-cart"></i> اطلب الآن
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة الطلبات المسبقة -->
+        <section id="pre-order-page" class="page">
+            <h2><i class="fas fa-clock"></i> الطلبات المسبقة</h2>
+            
+            <div class="time-selection">
+                <h3><i class="fas fa-calendar-alt"></i> اختر وقت استلام وجبتك:</h3>
+                <div class="time-slots">
+                    <button class="time-slot active" data-time="10:30">10:30 صباحاً</button>
+                    <button class="time-slot" data-time="11:15">11:15 صباحاً</button>
+                    <button class="time-slot" data-time="12:00">12:00 ظهراً</button>
+                    <button class="time-slot" data-time="01:15">01:15 ظهراً</button>
+                </div>
+            </div>
+
+            <div class="orders-list">
+                <h3><i class="fas fa-list-ol"></i> طلباتي الحالية:</h3>
+                
+                <div class="order-item">
+                    <div class="order-info">
+                        <strong>برجر الصحة الذهبي</strong>
+                        <span>الاستلام: 10:30 ص | السعر: 16.50 ﷼</span>
+                    </div>
+                    <div class="order-status preparing">
+                        <i class="fas fa-clock"></i> قيد التحضير
+                    </div>
+                </div>
+                
+                <div class="order-item">
+                    <div class="order-info">
+                        <strong>عصير البرتقال الطازج</strong>
+                        <span>الاستلام: 11:15 ص | السعر: 8.50 ﷼</span>
+                    </div>
+                    <div class="order-status ready">
+                        <i class="fas fa-check-circle"></i> جاهز للاستلام
+                    </div>
+                </div>
+                
+                <div class="order-item">
+                    <div class="order-info">
+                        <strong>ساندويش التونة الصحية</strong>
+                        <span>الاستلام: 12:00 م | السعر: 14.00 ﷼</span>
+                    </div>
+                    <div class="order-status waiting">
+                        <i class="fas fa-hourglass-half"></i> في الانتظار
+                    </div>
+                </div>
+            </div>
+
+            <div class="total-calories">
+                <h3><i class="fas fa-fire"></i> إجمالي السعرات الحرارية اليوم:</h3>
+                <div class="calories-bar">
+                    <div class="calories-progress" style="width: 65%"></div>
+                </div>
+                <p><strong>780 / 1200 سعرة حرارية (65%)</strong></p>
+                <p class="calories-tip">💡 نصيحة: حاول أن لا تتجاوز 1200 سعرة في المدرسة</p>
+            </div>
+
+            <div class="quick-stats">
+                <h3><i class="fas fa-chart-bar"></i> إحصائيات سريعة:</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>إجمالي المشتريات: <strong>39.00 ﷼</strong></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-utensils"></i>
+                        <span>عدد الوجبات: <strong>3 وجبات</strong></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-history"></i>
+                        <span>وفرت من الوقت: <strong>45 دقيقة</strong></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-leaf"></i>
+                        <span>وجبات صحية: <strong>2 من 3</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- صفحة الصحة -->
+        <section id="health-page" class="page">
+            <h2><i class="fas fa-heartbeat"></i> بطاقتي الصحية الذكية</h2>
+            
+            <div class="health-card">
+                <div class="health-header">
+                    <img src="https://ui-avatars.com/api/?name=لانا+حمد&background=4CAF50&color=fff&size=150&bold=true&font-size=0.8" 
+                         alt="صورة الطالب" id="studentAvatar">
+                    <div class="health-info">
+                        <h3>لانا حمد</h3>
+                        <p><i class="fas fa-graduation-cap"></i> الصف: الثاني الثانوي</p>
+                        <p><i class="fas fa-id-card"></i> رقم البطاقة: STU-2026-123</p>
+                        <p><i class="fas fa-birthday-cake"></i> العمر: 16 سنة</p>
+                        <p class="bmi"><i class="fas fa-weight"></i> مؤشر كتلة الجسم: 22.1 (مثالي ✓)</p>
+                    </div>
+                </div>
+
+                <div class="health-stats">
+                    <div class="stat-box">
+                        <i class="fas fa-fire"></i>
+                        <div class="stat-value" id="dailyCalories">1,200</div>
+                        <div class="stat-label">سعرة/يوم</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <i class="fas fa-apple-alt"></i>
+                        <div class="stat-value" id="healthyMeals">3/5</div>
+                        <div class="stat-label">وجبات صحية</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <i class="fas fa-water"></i>
+                        <div class="stat-value" id="waterIntake">1.5L</div>
+                        <div class="stat-label">ماء اليوم</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <i class="fas fa-walking"></i>
+                        <div class="stat-value" id="steps">4,280</div>
+                        <div class="stat-label">خطوة اليوم</div>
+                    </div>
+                </div>
+
+                <div class="recommendations">
+                    <h3><i class="fas fa-lightbulb"></i> توصيات صحية مخصصة لك:</h3>
+                    <ul>
+                        <li>جرب سلطة السيزر اليوم لزيادة نسبة البروتين في غذائك</li>
+                        <li>اشرب كوبين من الماء مع كل وجبة لتحسين الهضم</li>
+                        <li>قلل من العصائر المحلاة بنسبة 20% هذا الأسبوع</li>
+                        <li>امشِ 1000 خطوة إضافية خلال الاستراحة</li>
+                        <li>اختر الخبز الأسمر بدلاً من الأبيض لوجبتك القادمة</li>
+                    </ul>
+                </div>
+
+                
+            </div>
+        </section>
+
+        <!-- صفحة التحديات -->
+        <section id="challenges-page" class="page">
+            <h2><i class="fas fa-trophy"></i> تحديات الصحة والتغذية</h2>
+            
+            <div class="challenge-card active">
+                <div class="challenge-header">
+                    <h3>🏆 تحدي ملك الخضروات</h3>
+                    <span class="points">+50 نقطة</span>
+                </div>
+                <p>تناول 5 أنواع مختلفة من الخضروات هذا الأسبوع. كل نوع = نجمة!</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 60%"></div>
+                </div>
+                <div class="progress-text">3/5 مكتمل (60%) - باقي يومان!</div>
+                <div class="veggie-stars">
+                    <span class="star earned">🥦</span>
+                    <span class="star earned">🥕</span>
+                    <span class="star earned">🍅</span>
+                    <span class="star">🥒</span>
+                    <span class="star">🌶️</span>
+                </div>
+            </div>
+
+            <div class="challenge-card">
+                <div class="challenge-header">
+                    <h3>⚡ تحدي الطلب الذكي</h3>
+                    <span class="points">+30 نقطة</span>
+                </div>
+                <p>اطلب 3 وجبات مسبقاً عبر التطبيق هذا الأسبوع</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 33%"></div>
+                </div>
+                <div class="progress-text">1/3 مكتمل (33%)</div>
+            </div>
+
+            <div class="challenge-card">
+                <div class="challenge-header">
+                    <h3>💧 تحدي ترطيب الجسم</h3>
+                    <span class="points">+40 نقطة</span>
+                </div>
+                <p>اشرب 2 لتر ماء يومياً لمدة 5 أيام متتالية</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 40%"></div>
+                </div>
+                <div class="progress-text">2/5 أيام (40%) - استمر!</div>
+            </div>
+
+            <div class="leaderboard">
+                <h3><i class="fas fa-crown"></i> المتصدرون هذا الأسبوع</h3>
+                <ol>
+                    <li>
+                        <strong>شهد الحربي</strong>
+                        <span class="leader-points">340 نقطة</span>
+                        <span class="leader-badge">👑</span>
+                    </li>
+                    <li>
+                        <strong>ساره التميمي</strong>
+                        <span class="leader-points">290 نقطة</span>
+                        <span class="leader-badge">🥈</span>
+                    </li>
+                    <li>
+                        <strong> دانه القحطاني</strong>  
+                        <span class="leader-points">275 نقطة</span>
+                        <span class="leader-badge">🥉</span>
+                    </li>
+                    <li class="current-user">
+                        <strong>أنت (لانا )</strong>
+                        <span class="leader-points">250 نقطة</span>
+                        <span class="leader-badge">⭐</span>
+                    </li>
+                    <li>
+                        <strong>نوره العتيبي</strong>
+                        <span class="leader-points">210 نقطة</span>
+                        <span class="leader-badge">🏅</span>
+                    </li>
+                </ol>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة تأكيد الطلب -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2><i class="fas fa-check-circle"></i> تم تأكيد طلبك بنجاح! 🎉</h2>
+            
+            <div class="order-summary">
+                <p><strong>الوجبة:</strong> <span id="orderedMeal">برجر الصحة الذهبي</span></p>
+                <p><strong>وقت الاستلام:</strong> <span id="orderTime">10:30 صباحاً</span></p>
+                <p><strong>مكان الاستلام:</strong> نافذة رقم 3 (المقصف الرئيسي)</p>
+                <p><strong>السعر:</strong> <span id="orderPrice">16.50 ﷼</span></p>
+                <p><strong>السعرات الحرارية:</strong> <span id="orderCalories">380 سعرة</span></p>
+                <p><strong>الرمز:</strong> <span id="orderCode">QB-5832</span></p>
+            </div>
+            
+            <button id="confirmOrder" class="confirm-btn">
+                <i class="fas fa-print"></i> اطبع التذكرة الذكية
+            </button>
+            
+            <p class="order-note">
+                <i class="fas fa-info-circle"></i>
+                يمكنك استلام وجبتك قبل 5 دقائق من الوقت المحدد
+            </p>
+        </div>
+    </div>
+
+    <!-- إشعار عائم -->
+    <div class="floating-notification" id="notification">
+        <i class="fas fa-bell"></i>
+        <span id="notificationText">تم إضافة الوجبة إلى المفضلة!</span>
+    </div>
+
+    <!-- الفوتر -->
+    <footer>
+        <div class="footer-content">
+            <p> ©QuickBite- </p>
+            <p>Developed by Lana Hamad</p>
+            <div class="footer-icons">
+                <i class="fas fa-mobile-alt" title="متوفر على جميع الأجهزة"></i>
+                <i class="fas fa-wifi" title="اتصال آمن وسريع"></i>
+                <i class="fas fa-shield-alt" title="حماية خصوصية تامة"></i>
+                <i class="fas fa-leaf" title="صحي ومسؤول"></i>
+                <i class="fas fa-bolt" title="سريع وفعال"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        //  تهيئة التطبيق 
+        document.addEventListener('DOMContentLoaded', function() {
+            // إخفاء شاشة التحميل بعد ثانيتين
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                showNotification('مرحباً بك في QuickBite! 🎉');
+            }, 2000);
+            
+            // تهيئة جميع المكونات
+            initNavigation();
+            initFavorites();
+            initFilters();
+            initOrderButtons();
+            initTimeSlots();
+            initModal();
+            initSearch();
+            initChallenges();
+            
+            // تحديث الوقت الحقيقي
+            startRealTimeUpdates();
+            
+            console.log('🚀 تطبيق QuickBite جاهز للعمل!');
+        });
+
+        //  نظام التنقل 
+        function initNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // إزالة النشاط من جميع الأزرار
+                    document.querySelectorAll('.nav-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // إضافة النشاط للزر المختار
+                    this.classList.add('active');
+                    
+                    // إخفاء جميع الصفحات
+                    document.querySelectorAll('.page').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    
+                    // إظهار الصفحة المختارة
+                    const pageId = this.getAttribute('data-page') + '-page';
+                    document.getElementById(pageId).classList.add('active');
+                    
+                    // تأثير صوتي (محاكاة)
+                    playSoundEffect('click');
+                });
+            });
+        }
+
+        //  نظام النجوم والمفضلة 
+        function initFavorites() {
+            document.querySelectorAll('.favorite-icon').forEach(icon => {
+                icon.addEventListener('click', function() {
+                    this.classList.toggle('far');
+                    this.classList.toggle('fas');
+                    this.classList.toggle('active');
+                    
+                    const mealName = this.getAttribute('data-meal');
+                    if (this.classList.contains('active')) {
+                        showNotification(`تم إضافة "${mealName}" إلى المفضلة! ⭐`);
+                        playSoundEffect('favorite');
+                    } else {
+                        showNotification(`تم إزالة "${mealName}" من المفضلة`);
+                        playSoundEffect('unfavorite');
+                    }
+                });
+            });
+        }
+
+        //  نظام الفلترة 
+        function initFilters() {
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // إزالة النشاط من جميع أزرار الفلتر
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // إضافة النشاط للزر المختار
+                    this.classList.add('active');
+                    
+                    const filter = this.getAttribute('data-filter');
+                    const meals = document.querySelectorAll('.meal-card');
+                    
+                    let visibleCount = 0;
+                    meals.forEach(meal => {
+                        if (filter === 'all') {
+                            meal.style.display = 'block';
+                            visibleCount++;
+                        } else if (filter === 'favorite') {
+                            const isFavorite = meal.querySelector('.favorite-icon.active');
+                            meal.style.display = isFavorite ? 'block' : 'none';
+                            if (isFavorite) visibleCount++;
+                        } else {
+                            const categories = meal.getAttribute('data-category');
+                            meal.style.display = categories.includes(filter) ? 'block' : 'none';
+                            if (categories.includes(filter)) visibleCount++;
+                        }
+                    });
+                    
+                    showNotification(`عرض ${visibleCount} وجبة`);
+                    playSoundEffect('filter');
+                });
+            });
+        }
+
+        //  نظام الطلب 
+        function initOrderButtons() {
+            document.querySelectorAll('.order-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (this.disabled) return;
+                    
+                    const mealCard = this.closest('.meal-card');
+                    const mealName = this.getAttribute('data-meal');
+                    const stock = parseInt(mealCard.getAttribute('data-stock'));
+                    const price = mealCard.getAttribute('data-price');
+                    const calories = mealCard.getAttribute('data-calories');
+                    
+                    if (stock <= 0) {
+                        showNotification('❌ نفذت الكمية! اختر وجبة أخرى.', 'error');
+                        return;
+                    }
+                    
+                    // تحديث الكمية
+                    const newStock = stock - 1;
+                    mealCard.setAttribute('data-stock', newStock);
+                    
+                    // تحديث العرض
+                    const stockElement = mealCard.querySelector('.stock-text');
+                    if (newStock <= 3) {
+                        stockElement.innerHTML = `<i class="fas fa-exclamation-triangle"></i> باقي فقط ${newStock} قطع!`;
+                        stockElement.className = 'stock-warning';
+                    } else if (newStock === 0) {
+                        stockElement.innerHTML = '❌ نفذت الكمية';
+                        stockElement.className = 'stock-warning';
+                        this.disabled = true;
+                        this.innerHTML = '<i class="fas fa-times"></i> نفذت الكمية';
+                        this.style.background = '#ccc';
+                    } else {
+                        stockElement.innerHTML = `<i class="fas fa-box"></i> متوفر (${newStock} قطع)`;
+                        stockElement.className = 'stock-info';
+                    }
+                    
+                    // تعبئة بيانات المودال
+                    document.getElementById('orderedMeal').textContent = mealName;
+                    document.getElementById('orderPrice').textContent = price + ' ﷼';
+                    document.getElementById('orderCalories').textContent = calories + ' سعرة';
+                    
+                    // توليد رمز عشوائي
+                    const randomCode = 'QB-' + Math.floor(Math.random() * 9000 + 1000);
+                    document.getElementById('orderCode').textContent = randomCode;
+                    
+                    // إظهار المودال
+                    document.getElementById('orderModal').style.display = 'flex';
+                    playSoundEffect('order');
+                });
+            });
+        }
+
+        //  اختيار الوقت 
+        function initTimeSlots() {
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.addEventListener('click', function() {
+                    document.querySelectorAll('.time-slot').forEach(s => {
+                        s.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    const selectedTime = this.getAttribute('data-time');
+                    document.getElementById('orderTime').textContent = selectedTime + ' صباحاً';
+                    
+                    playSoundEffect('time');
+                });
+            });
+        }
+
+        //  نافذة التأكيد 
+        function initModal() {
+            // إغلاق المودال
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                document.getElementById('orderModal').style.display = 'none';
+                playSoundEffect('close');
+            });
+            
+            // تأكيد الطلب والطباعة
+            document.getElementById('confirmOrder').addEventListener('click', function() {
+                const mealName = document.getElementById('orderedMeal').textContent;
+                const price = document.getElementById('orderPrice').textContent;
+                const time = document.getElementById('orderTime').textContent;
+                const code = document.getElementById('orderCode').textContent;
+                
+                // محاكاة الطباعة
+                const printContent = `
+                    <div style="text-align: center; padding: 30px; font-family: 'Segoe UI', Arial, sans-serif; max-width: 400px; margin: 0 auto;">
+                        <div style="background: linear-gradient(90deg, #4CAF50, #2E7D32); color: white; padding: 20px; border-radius: 15px 15px 0 0;">
+                            <h1 style="margin: 0; font-size: 24px;">🍎 QuickBite</h1>
+                            <p style="margin: 5px 0; opacity: 0.9;">تذكرة الطلب الذكية</p>
+                        </div>
+                        
+                        <div style="padding: 25px; background: #f8f9fa; border-radius: 0 0 15px 15px;">
+                            <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 3px 10px rgba(0,0,0,0.1);">
+                                <h2 style="color: #2c3e50; margin-top: 0;">${mealName}</h2>
+                                <hr style="border: none; border-top: 2px dashed #4CAF50; margin: 15px 0;">
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: right;">
+                                    <div><strong>الوقت:</strong><br>${time}</div>
+                                    <div><strong>المكان:</strong><br>نافذة 3</div>
+                                    <div><strong>السعر:</strong><br>${price}</div>
+                                    <div><strong>الرمز:</strong><br>${code}</div>
+                                </div>
+                                
+                                <hr style="border: none; border-top: 2px dashed #4CAF50; margin: 15px 0;">
+                                
+                                <div style="text-align: center; margin: 20px 0;">
+                                    <div style="font-family: monospace; font-size: 28px; letter-spacing: 5px; background: #f5f5f5; padding: 10px; border-radius: 8px; direction: ltr;">
+                                        ${code}
+                                    </div>
+                                    <p style="color: #666; font-size: 14px; margin-top: 10px;">اسحب هذا الرمز عند الاستلام</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: #e8f5e9; padding: 15px; border-radius: 10px; border-right: 5px solid #4CAF50;">
+                                <p style="margin: 0; color: #2E7D32; font-weight: bold;">
+                                    <i class="fas fa-lightbulb" style="margin-left: 5px;"></i>
+                                    نصيحة: استلم وجبتك قبل 5 دقائق من الموعد
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; color: #666; font-size: 12px;">
+                            <p>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</p>
+                            <p> ©QuickBite- </p>
+                        </div>
+                    </div>
+                `;
+                
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html dir="rtl">
+                    <head>
+                        <title>تذكرة QuickBite</title>
+                        <style>
+                            @media print {
+                                body { margin: 0; padding: 0; }
+                                @page { margin: 0; }
+                            }
+                        </style>
+                    </head>
+                    <body>${printContent}</body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.focus();
+                printWindow.print();
+                
+                // إغلاق المودال بعد ثانيتين
+                setTimeout(() => {
+                    document.getElementById('orderModal').style.display = 'none';
+                    showNotification('🎉 تم تأكيد طلبك! يمكنك استلامه في الوقت المحدد.');
+                    playSoundEffect('success');
+                    
+                    // تحديث رصيد المستخدم (محاكاة)
+                    updateBalance(price);
+                }, 500);
+            });
+        }
+
+        //  نظام البحث 
+        function initSearch() {
+            const searchInput = document.getElementById('search');
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase().trim();
+                const meals = document.querySelectorAll('.meal-card');
+                
+                if (searchTerm === '') {
+                    meals.forEach(meal => meal.style.display = 'block');
+                    return;
+                }
+                
+                let foundCount = 0;
+                meals.forEach(meal => {
+                    const mealTitle = meal.querySelector('h3').textContent.toLowerCase();
+                    const mealDesc = meal.querySelector('.meal-details p').textContent.toLowerCase();
+                    
+                    if (mealTitle.includes(searchTerm) || mealDesc.includes(searchTerm)) {
+                        meal.style.display = 'block';
+                        foundCount++;
+                    } else {
+                        meal.style.display = 'none';
+                    }
+                });
+                
+                if (searchTerm.length > 2 && foundCount === 0) {
+                    showNotification('لم يتم العثور على وجبات تطابق بحثك', 'warning');
+                }
+            });
+        }
+
+        //  تحديات الصحة 
+        function initChallenges() {
+            // تحديث تقدم التحديات
+            document.querySelectorAll('.progress-fill').forEach(fill => {
+                const width = fill.style.width;
+                fill.style.width = '0';
+                setTimeout(() => {
+                    fill.style.width = width;
+                }, 300);
+            });
+        }
+
+        //  إشعارات عائمة 
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            
+            // تغيير اللون حسب نوع الإشعار
+            if (type === 'error') {
+                notification.style.background = '#e53935';
+            } else if (type === 'warning') {
+                notification.style.background = '#ff9800';
+            } else {
+                notification.style.background = '#4CAF50';
+            }
+            
+            notification.style.display = 'block';
+            
+            // إخفاء الإشعار بعد 3 ثوانٍ
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        //  تحديث الرصيد 
+        function updateBalance(priceStr) {
+            const price = parseFloat(priceStr);
+            const balanceElement = document.querySelector('.balance strong');
+            let currentBalance = parseFloat(balanceElement.textContent);
+            
+            if (!isNaN(price) && !isNaN(currentBalance)) {
+                currentBalance -= price;
+                balanceElement.textContent = currentBalance.toFixed(2) + ' ﷼';
+                
+                if (currentBalance < 10) {
+                    showNotification('💡 رصيدك منخفض، قم بشحن بطاقتك قريباً', 'warning');
+                }
+            }
+        }
+
+        //  تحديث الوقت الحقيقي 
+        function startRealTimeUpdates() {
+            function updateClock() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('ar-SA', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                
+                //  تحديث الوقت   
+                if (now.getSeconds() === 0) {
+                    console.log(`🕒 التحديث التلقائي - الوقت الحالي: ${timeString}`);
+                }
+            }
+            
+            // تحديث كل ثانية
+            setInterval(updateClock, 1000);
+        }
+
+        //  تأثيرات صوتية  
+        function playSoundEffect(type) {
+            // في التطبيق الحقيقي، يمكن إضافة ملفات صوتية
+            console.log(`🔊 تشغيل صوت: ${type}`);
+            
+            // محاكاة الصوت باستخدام Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                // ضبط التردد حسب نوع الصوت
+                let frequency = 440;
+                switch(type) {
+                    case 'click': frequency = 523.25; break; // C5
+                    case 'favorite': frequency = 659.25; break; // E5
+                    case 'order': frequency = 783.99; break; // G5
+                    case 'success': frequency = 1046.50; break; // C6
+                    default: frequency = 440; // A4
+                }
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // إذا فشل Web Audio API، تجاهل
+            }
+        }
+
+        //  تحديث تقدم التحديات تلقائياً 
+        setInterval(() => {
+            // محاكاة زيادة تقدم التحديات
+            const progressFills = document.querySelectorAll('.progress-fill');
+            progressFills.forEach(fill => {
+                const currentWidth = parseFloat(fill.style.width);
+                if (currentWidth < 100 && Math.random() > 0.7) {
+                    const newWidth = Math.min(currentWidth + 5, 100);
+                    fill.style.width = newWidth + '%';
+                    
+                    // تحديث النص
+                    const progressText = fill.closest('.challenge-card').querySelector('.progress-text');
+                    if (progressText) {
+                        const match = progressText.textContent.match(/(\d+)\/(\d+)/);
+                        if (match) {
+                            const current = parseInt(match[1]);
+                            const total = parseInt(match[2]);
+                            if (current < total) {
+                                const newCurrent = current + 1;
+                                progressText.textContent = progressText.textContent.replace(
+                                    `${current}/${total}`,
+                                    `${newCurrent}/${total}`
+                                );
+                            }
+                        }
+                    }
+                }
+            });
+        }, 10000); // كل 10 ثوانٍ
+
+        //  دعم السحب والإفلات  
+        let draggedItem = null;
+
+        document.querySelectorAll('.meal-card').forEach(card => {
+            card.setAttribute('draggable', 'true');
+            
+            card.addEventListener('dragstart', function(e) {
+                draggedItem = this;
+                this.style.opacity = '0.5';
+            });
+            
+            card.addEventListener('dragend', function() {
+                this.style.opacity = '1';
+                draggedItem = null;
+            });
+            
+            card.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.border = '2px dashed #4CAF50';
+            });
+            
+            card.addEventListener('dragleave', function() {
+                this.style.border = '2px solid transparent';
+            });
+            
+            card.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.border = '2px solid transparent';
+                
+                if (draggedItem && draggedItem !== this) {
+                    // إعادة ترتيب البطاقات 
+                    const container = this.parentElement;
+                    const thisIndex = Array.from(container.children).indexOf(this);
+                    const draggedIndex = Array.from(container.children).indexOf(draggedItem);
+                    
+                    if (thisIndex < draggedIndex) {
+                        container.insertBefore(draggedItem, this);
+                    } else {
+                        container.insertBefore(draggedItem, this.nextSibling);
+                    }
+                    
+                    showNotification('تم إعادة ترتيب الوجبات حسب تفضيلك! ✨');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
